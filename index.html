@@ -25,6 +25,11 @@
             border: 1px solid #ccc; font-family: 'Heebo', sans-serif; font-size: 1rem;
             background: #fff; color: #333;
         }
+        .customer-input {
+            width: 100%; padding: 10px 12px; margin-bottom: 10px; border-radius: 8px;
+            border: 1px solid #ccc; font-family: 'Heebo', sans-serif; font-size: 1rem;
+            background: #fff; color: #333; box-sizing: border-box;
+        }
         .add-to-cart-btn {
             width: 100%; background: #e6a100; color: #2c251e; padding: 10px;
             border: none; border-radius: 6px; font-weight: bold; font-size: 1.1rem;
@@ -562,20 +567,14 @@
 
                 <div class="addon-row">
                     <label>
-                        <input type="radio" name="spiceChoice" class="spice-radio-input" value="ברגוע (בלי חריף)" checked>
-                        ברגוע (בלי חריף)
-                    </label>
-                </div>
-                <div class="addon-row">
-                    <label>
-                        <input type="radio" name="spiceChoice" class="spice-radio-input" value="פיקנטי">
-                        פיקנטי
+                        <input type="radio" name="spiceChoice" class="spice-radio-input" value="מרוקאי" checked>
+                        מרוקאי
                     </label>
                 </div>
                 <div class="addon-row" style="border-bottom: none; margin-bottom: 15px;">
                     <label>
-                        <input type="radio" name="spiceChoice" class="spice-radio-input" value="חריפה אש">
-                        חריפה אש
+                        <input type="radio" name="spiceChoice" class="spice-radio-input" value="אשכנזי">
+                        אשכנזי
                     </label>
                 </div>
 
@@ -652,6 +651,12 @@
             </div>
 
             <div style="padding: 15px; background-color: #f9f9f9; border-top: 1px solid #eee;">
+                <div style="margin-bottom: 12px;">
+                    <input type="text" id="customerName" class="customer-input" placeholder="שם מלא *" required />
+                    <input type="tel" id="customerPhone" class="customer-input" placeholder="מספר טלפון *" required style="margin-bottom: 0;" />
+                    <div id="customerError" style="display: none; color: #d9534f; font-size: 0.9rem; font-weight: 600; margin-top: 6px;"></div>
+                </div>
+
                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 1.25rem; font-weight: bold; margin-bottom: 12px;">
                     <span>סה"כ לתשלום:</span>
                     <span><span id="modalCartTotal">0</span> ₪</span>
@@ -707,7 +712,7 @@
 
         function openSpiceModal(name, option) {
             document.getElementById('spiceItemName').textContent = `${name} (${option})`;
-            const defaultRadio = document.querySelector('.spice-radio-input[value="ברגוע (בלי חריף)"]');
+            const defaultRadio = document.querySelector('.spice-radio-input[value="מרוקאי"]');
             if (defaultRadio) defaultRadio.checked = true;
             document.getElementById('spiceModal').style.display = 'flex';
         }
@@ -721,7 +726,7 @@
             if (!pendingItem) return;
 
             const selectedSpice = document.querySelector('.spice-radio-input:checked');
-            pendingItem.spice = selectedSpice ? selectedSpice.value : 'ברגוע (בלי חריף)';
+            pendingItem.spice = selectedSpice ? selectedSpice.value : 'מרוקאי';
 
             cart.push(pendingItem);
             pendingItem = null;
@@ -774,13 +779,26 @@
 
         function toggleCartModal(show) {
             const modal = document.getElementById('cartModal');
+            const errorEl = document.getElementById('customerError');
+            if (errorEl) {
+                errorEl.style.display = 'none';
+                errorEl.textContent = '';
+            }
             modal.style.display = show ? 'flex' : 'none';
         }
 
         function formatItemDetails(item) {
+            const parts = [`*${item.option}*`];
+            if (item.spice) parts.push(`*${item.spice}*`);
+            if (item.addons && item.addons.length) parts.push(`+ ${item.addons.join(', ')}`);
+            if (item.drink) parts.push(`שתייה: ${item.drink}`);
+            return parts.join(' | ');
+        }
+
+        function formatCartRowDetails(item) {
             const parts = [item.option];
-            if (item.spice) parts.push(`חריפות: ${item.spice}`);
-            if (item.addons && item.addons.length) parts.push(`תוספות: ${item.addons.join(', ')}`);
+            if (item.spice) parts.push(item.spice);
+            if (item.addons && item.addons.length) parts.push(`+ ${item.addons.join(', ')}`);
             if (item.drink) parts.push(`שתייה: ${item.drink}`);
             return parts.join(' | ');
         }
@@ -811,7 +829,7 @@
                 <div class="cart-item-row">
                     <div>
                         <div style="font-weight: bold; font-size: 1.05rem;">${item.name}</div>
-                        <div style="font-size: 0.9rem; color: #666; margin-top: 3px;">${formatItemDetails(item)}</div>
+                        <div style="font-size: 0.9rem; color: #666; margin-top: 3px;">${formatCartRowDetails(item)}</div>
                     </div>
                     <div style="display: flex; align-items: center; white-space: nowrap;">
                         <span style="font-weight: bold;">${item.totalPrice} ₪</span>
@@ -824,13 +842,46 @@
         function checkoutOrder() {
             if (cart.length === 0) return;
 
-            const lines = ['שלום חומוס הכהן, אשמח להזמין:', ''];
-            cart.forEach((item, index) => {
-                lines.push(`${index + 1}. ${item.name} (${formatItemDetails(item)}) - ${item.totalPrice} ₪`);
+            const nameInput = document.getElementById('customerName');
+            const phoneInput = document.getElementById('customerPhone');
+            const errorEl = document.getElementById('customerError');
+
+            const customerName = nameInput ? nameInput.value.trim() : '';
+            const customerPhone = phoneInput ? phoneInput.value.trim() : '';
+
+            if (!customerName || !customerPhone) {
+                if (errorEl) {
+                    errorEl.textContent = 'נא למלא שם מלא ומספר טלפון לפני שליחת ההזמנה.';
+                    errorEl.style.display = 'block';
+                }
+                return;
+            }
+
+            if (errorEl) {
+                errorEl.style.display = 'none';
+                errorEl.textContent = '';
+            }
+
+            const lines = [
+                'שלום חומוס הכהן 👋, אני רוצה לבצע הזמנה לאיסוף מהקופה:',
+                ''
+            ];
+
+            cart.forEach(item => {
+                lines.push(`▪️ 1x ${item.name} (${formatItemDetails(item)}) - *${item.totalPrice} ₪*`);
             });
 
             const totalSum = cart.reduce((sum, item) => sum + item.totalPrice, 0);
-            lines.push('', `סה"כ לתשלום: ${totalSum} ₪`);
+            lines.push(
+                '',
+                `💰 סך הכל לתשלום בקופה: *${totalSum} ₪*`,
+                '',
+                '👤 פרטי המזמין:',
+                `שם: ${customerName}`,
+                `טלפון: ${customerPhone}`,
+                '',
+                '📍 איסוף מדרך ארץ 54, חריש. תודה!'
+            );
 
             const whatsappUrl = `https://wa.me/972523016020?text=${encodeURIComponent(lines.join('\n'))}`;
             window.open(whatsappUrl, '_blank');
