@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>חומוס הכהן - מנות באהבה</title>
     <link rel="stylesheet" href="style.css" />
@@ -201,7 +202,7 @@
                                 <div class="menu-item-content">
                                     <h4>שקשוקה של פעם</h4>
                                     <p>אשכנזי/מרוקאי</p>
-                                    <p>רוטב עגבניות מ - <span style="font-size: 2em;">💯</span> אחוז עגבניות טריות.</p>
+                                    <p>רוטב עגבניות מ - <span class="hundred-emoji" style="font-size: 2em;"></span> אחוז עגבניות טריות.</p>
                                     <span class="price">42₪</span>
 
                                     <select class="options-select"><option value="מנה" data-price="42">מנה - 42 ₪</option></select>
@@ -548,7 +549,7 @@
 
     <!-- באנר תחתון צף של העגלה -->
     <div id="cartBar" onclick="toggleCartModal(true)" style="position: fixed; bottom: 0; left: 0; right: 0; background-color: #2c251e; color: #fff; padding: 15px 20px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 -4px 10px rgba(0,0,0,0.2); z-index: 1000; cursor: pointer; font-family: 'Heebo', sans-serif;">
-        <div style="font-size: 1.1rem;">🛒 <span id="cartCount">0</span> פריטים בעגלה</div>
+        <div style="font-size: 1.1rem;"><span class="cart-emoji"></span> <span id="cartCount">0</span> פריטים בעגלה</div>
         <button style="background-color: #e6a100; color: #2c251e; padding: 10px 20px; border-radius: 20px; font-weight: 700; border: none; cursor: pointer; font-family: 'Heebo', sans-serif;">
             צפה בהזמנה (<span id="cartTotal">0</span> ₪)
         </button>
@@ -559,7 +560,7 @@
         <div class="cart-content" style="background-color: #fff; width: 100%; max-width: 400px; border-radius: 16px; overflow: hidden; color: #2c251e; text-align: right; direction: rtl;">
             <div style="background-color: #2c251e; color: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center;">
                 <h2 style="margin: 0; font-size: 1.3rem;">בחר את רמת החריפות</h2>
-                <button onclick="closeSpiceModal()" style="background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
+                <button onclick="closeSpiceModal()" class="close-modal-btn" style="background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;"></button>
             </div>
 
             <div style="padding: 20px;">
@@ -590,7 +591,7 @@
         <div class="cart-content" style="background-color: #fff; width: 100%; max-width: 400px; border-radius: 16px; overflow: hidden; color: #2c251e; text-align: right; direction: rtl;">
             <div style="background-color: #2c251e; color: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center;">
                 <h2 style="margin: 0; font-size: 1.3rem;">עוד קצת וסיימנו...</h2>
-                <button onclick="closeAddonsModal()" style="background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
+                <button onclick="closeAddonsModal()" class="close-modal-btn" style="background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;"></button>
             </div>
 
             <div style="padding: 20px;">
@@ -643,7 +644,7 @@
         <div class="cart-content" style="background-color: #fff; width: 100%; max-width: 500px; border-radius: 16px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; color: #2c251e; text-align: right; direction: rtl;">
             <div style="background-color: #2c251e; color: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center;">
                 <h2 style="margin: 0; font-size: 1.4rem;">ההזמנה שלך</h2>
-                <button onclick="toggleCartModal(false)" style="background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
+                <button onclick="toggleCartModal(false)" class="close-modal-btn" style="background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;"></button>
             </div>
 
             <div id="cartItemsList" style="padding: 15px; overflow-y: auto; flex-grow: 1;">
@@ -674,6 +675,27 @@
     </button>
 
     <script>
+        const EMOJI = {
+            wave: '\uD83D\uDC4B',
+            bullet: '\u25AA\uFE0F',
+            money: '\uD83D\uDCB0',
+            person: '\uD83D\uDC64',
+            pin: '\uD83D\uDCCD',
+            cart: '\uD83D\uDED2',
+            close: '\u2715',
+            hundred: '\uD83D\uDCAF'
+        };
+
+        document.querySelectorAll('.hundred-emoji').forEach(el => {
+            el.textContent = EMOJI.hundred;
+        });
+        document.querySelectorAll('.cart-emoji').forEach(el => {
+            el.textContent = EMOJI.cart;
+        });
+        document.querySelectorAll('.close-modal-btn').forEach(el => {
+            el.textContent = EMOJI.close;
+        });
+
         let cart = [];
         let pendingItem = null;
 
@@ -833,7 +855,7 @@
                     </div>
                     <div style="display: flex; align-items: center; white-space: nowrap;">
                         <span style="font-weight: bold;">${item.totalPrice} ₪</span>
-                        <button class="remove-item-btn" onclick="removeFromCart(${item.id})" title="הסר פריט">✕</button>
+                        <button class="remove-item-btn" onclick="removeFromCart(${item.id})" title="הסר פריט">${EMOJI.close}</button>
                     </div>
                 </div>
             `).join('');
@@ -863,24 +885,24 @@
             }
 
             const lines = [
-                'שלום חומוס הכהן 👋, אני רוצה לבצע הזמנה לאיסוף מהקופה:',
+                `שלום חומוס הכהן ${EMOJI.wave}, אני רוצה לבצע הזמנה לאיסוף מהקופה:`,
                 ''
             ];
 
             cart.forEach(item => {
-                lines.push(`▪️ 1x ${item.name} (${formatItemDetails(item)}) - *${item.totalPrice} ₪*`);
+                lines.push(`${EMOJI.bullet} 1x ${item.name} (${formatItemDetails(item)}) - *${item.totalPrice} ₪*`);
             });
 
             const totalSum = cart.reduce((sum, item) => sum + item.totalPrice, 0);
             lines.push(
                 '',
-                `💰 סך הכל לתשלום בקופה: *${totalSum} ₪*`,
+                `${EMOJI.money} סך הכל לתשלום בקופה: *${totalSum} ₪*`,
                 '',
-                '👤 פרטי המזמין:',
+                `${EMOJI.person} פרטי המזמין:`,
                 `שם: ${customerName}`,
                 `טלפון: ${customerPhone}`,
                 '',
-                '📍 איסוף מדרך ארץ 54, חריש. תודה!'
+                `${EMOJI.pin} איסוף מדרך ארץ 54, חריש. תודה!`
             );
 
             const whatsappUrl = `https://wa.me/972523016020?text=${encodeURIComponent(lines.join('\n'))}`;
